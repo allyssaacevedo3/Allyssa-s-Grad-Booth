@@ -1,0 +1,56 @@
+// Vercel function: POST /api/generate → starts a Runway text-to-image task, returns { id }
+// Needs the env var RUNWAYML_API_SECRET (set it in Vercel project settings, never in the page).
+
+const CAT = {
+  salt:  "a jar of artisanal sea salt",
+  hair:  "a bottle of shampoo from a haircare line",
+  book:  "a hardcover book",
+  film:  "an abstract 3D-rendered sculptural scene, a still frame from a 3D motion film",
+  event: "a printed poster for a design talk series, hanging on a wall",
+  app:   "a smartphone showing a calm wellness app screen"
+};
+const STYLE = {
+  studio:    "Studio product photography, seamless backdrop, soft diffused light",
+  editorial: "Editorial product photography, dark moody background, dramatic hard light, deep shadows",
+  lifestyle: "Lifestyle photography, on a wooden table in a sunlit room, natural light",
+  flatlay:   "Flat lay photography shot from directly above, styled props arranged around it",
+  macro:     "Macro close-up photography, shallow depth of field, focus on texture and detail",
+  flash:     "35mm film photo with direct on-camera flash, visible film grain, candid"
+};
+const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|fag|porn|nude|naked|sex|kill|gun|blood|nazi)\w*/i;
+const clean = (v) => String(v ?? "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 40);
+
+export async function POST(req) {
+  const key = process.env.RUNWAYML_API_SECRET;
+  if (!key) return Response.json({ error: "RUNWAYML_API_SECRET is not set" }, { status: 500 });
+
+  let b;
+  try { b = await req.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400 }); }
+  const cat = CAT[b.cat] ? b.cat : "salt";
+  const style = STYLE[b.style] ? b.style : "studio";
+  const feel = clean(b.feel), color = clean(b.color), verb = clean(b.verb);
+  if ([feel, color, verb].some((w) => BLOCK.test(w))) {
+    return Response.json({ error: "blocked" }, { status: 422 });
+  }
+
+  const promptText =
+    `${STYLE[style]}. ${CAT[cat]}, ${color} color palette, evoking the feeling of ${feel}, ` +
+    `made to help people ${verb}. Unbranded product, no text, no letters, no logos.`;
+
+  const r = await fetch("https://api.dev.runwayml.com/v1/text_to_image", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "X-Runway-Version": "2024-11-06",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: process.env.RUNWAY_MODEL || "gen4_image",
+      ratio: process.env.RUNWAY_RATIO || "1080:1080",
+      promptText
+    })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) return Response.json({ error: j }, { status: 502 });
+  return Response.json({ id: j.id });
+}

@@ -1,0 +1,6 @@
+{
+  "name": "imagined-brand-shop",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imagined Brand Shop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap">
+<style>
+/* Layout: extension of allyssaacevedo.com — cream page, forest-green Geist Mono, [bracket] labels, hairline rules, square corners, column grid.
+   Single light theme on purpose, matching the portfolio. */
+:root{
+  --bg:#FFFFF1; --tint:#F7F5E4; --wash:rgba(29,86,14,.06); --green:#1D560E; --mid:#7E9A70; --line:rgba(29,86,14,.28); --deep:#143F09; --cream:#FFFFF1;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace; --serif:"Instrument Serif",Georgia,serif;
+  color-scheme:light;
+}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--green);font-family:var(--mono);font-size:13px;line-height:1.55}
+::selection{background:var(--green);color:var(--cream)}
+.wrap{max-width:1100px;margin:0 auto;padding-block:28px 72px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px;row-gap:14px}
+@media (max-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lbl{color:var(--green);opacity:.85;margin:0}
+p{margin:0}
+b,strong{font-weight:700}
+button{font-family:var(--mono);color:var(--green)}
+button:focus-visible,input:focus-visible{outline:1.5px dashed var(--green);outline-offset:3px}
+
+/* header */
+header.cols{align-items:center}
+.brand{display:flex;align-items:center;gap:12px}
+.mono-mark{font-family:var(--serif);font-style:italic;font-size:42px;line-height:.8;letter-spacing:-.04em}
+.navlink{background:none;border:0;padding:0;cursor:pointer;font-size:13px;text-align:left}
+.navlink[aria-current="true"]{font-weight:700}
+.navlink:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){.hide-s{display:none}.brand{grid-column:1/-1}}
+
+/* game HUD */
+.hud{border-top:1px solid var(--green);padding-top:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px;align-items:start}
+@media (max-width:760px){.hud{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}}
+.lvl{display:flex;gap:4px;margin-top:4px}
+.lvl i{width:22px;height:8px;border:1px solid var(--green)}
+.lvl i.on{background:var(--green)}
+.hud[hidden]{display:none}
+
+/* pages */
+.page{display:flex;flex-direction:column;gap:22px;min-height:52vh}
+.page[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.page.enter{animation:pageIn .3s ease both}@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+h2{font-family:var(--mono);font-weight:500;font-size:clamp(20px,3.2vw,30px);line-height:1.2;margin:0;letter-spacing:-.02em;max-width:26ch;text-wrap:balance}
+h2 em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.25em;letter-spacing:0}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:26px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--green);background:var(--green);color:var(--cream);font-size:13px;padding:10px 18px;cursor:pointer;border-radius:0}
+.btn:hover{background:var(--deep)}
+.btn.ghost{background:transparent;color:var(--green)}
+.btn.ghost:hover{background:var(--wash)}
+
+/* option grid (category + style) */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+@media (max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px;position:relative}
+.opt:hover{background:var(--wash)}
+.opt[aria-pressed="true"]{background:var(--green);color:var(--cream)}
+.opt .num{opacity:.7}
+.opt small{font-size:12px;opacity:.75;line-height:1.4}
+.opt .icon{height:74px;display:flex;align-items:center;justify-content:center}
+.opt .icon svg{height:100%;width:auto;--prod:var(--green);--cap:var(--mid);--lbl:var(--cream)}
+.opt[aria-pressed="true"] .icon svg{--prod:var(--cream);--cap:var(--mid);--lbl:var(--green)}
+.opt .check{position:absolute;top:12px;right:14px;opacity:0;z-index:5}
+.opt[aria-pressed="true"] .check{opacity:1}
+.styles .opt{padding:0;gap:0}
+.styles .opt .check{color:var(--cream);background:var(--green);padding:0 6px}
+.styles .opt .img{border-bottom:1px solid var(--line)}
+.styles .opt .meta{padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+
+/* sentence */
+.sentence{font-size:clamp(17px,2.4vw,22px);line-height:2.5;max-width:44ch}
+.blank{display:inline-flex;align-items:center;gap:4px;vertical-align:baseline;white-space:nowrap}
+.blank input{font:inherit;font-weight:700;color:var(--green);background:transparent;border:0;border-bottom:1.5px solid var(--green);width:9ch;max-width:60vw;padding:0 2px;text-align:center}
+.blank input:focus{outline:none;background:var(--wash)}
+.blank input::placeholder{color:var(--mid);font-weight:400;font-size:12px}
+.dice{border:1px solid var(--line);background:transparent;width:26px;height:26px;cursor:pointer;font-size:13px;line-height:1;padding:0}
+.dice:hover{background:var(--wash)}
+.fixed{font-family:var(--serif);font-style:italic;font-size:1.25em;padding:0 2px}
+.tools{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.linkbtn{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+
+/* product image + photo styles */
+.img{--prod:var(--green);--cap:var(--mid);--lbl:var(--cream);background:var(--tint);aspect-ratio:1;max-width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.img svg{width:56%;height:auto;position:relative;z-index:1}
+.img .note{position:absolute;bottom:8px;left:10px;right:10px;font-size:11px;color:var(--mid);z-index:3}
+.ph-studio{background:radial-gradient(circle at 50% 40%,var(--cream),var(--tint) 72%)}
+.ph-studio svg{filter:drop-shadow(0 14px 10px rgba(20,63,9,.18))}
+.ph-editorial{--prod:var(--cream);--lbl:var(--green);--cap:var(--mid);background:radial-gradient(circle at 26% 18%,#3E6E2F,var(--deep) 64%)}
+.ph-editorial svg{filter:drop-shadow(16px 14px 0 rgba(0,0,0,.38))}
+.ph-editorial .note{color:#BFD2B4}
+.ph-lifestyle{background:linear-gradient(to bottom,var(--tint) 0 66%,#E4E5CC 66%)}
+.ph-lifestyle svg{width:42%;transform:translateY(10%);filter:drop-shadow(0 12px 8px rgba(20,63,9,.22))}
+.ph-lifestyle::before{content:"";position:absolute;left:10%;bottom:34%;width:16%;height:36%;border-radius:50% 50% 3px 3px;background:var(--mid);opacity:.35}
+.ph-flatlay{background-color:var(--cream);background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:14px 14px}
+.ph-flatlay svg{width:44%;transform:rotate(-14deg);filter:drop-shadow(0 4px 0 rgba(20,63,9,.15))}
+.ph-flatlay::before,.ph-flatlay::after{content:"";position:absolute;border-radius:50%;background:var(--mid);opacity:.3}
+.ph-flatlay::before{width:22%;aspect-ratio:1;top:10%;right:10%}
+.ph-flatlay::after{width:12%;aspect-ratio:1;bottom:14%;left:12%}
+.ph-macro svg{width:150%;transform:translate(8%,12%)}
+.ph-flash{--prod:var(--deep);--lbl:var(--cream);background:radial-gradient(circle at 50% 45%,#FFFFFA 38%,#C9CBAE 100%)}
+.ph-flash svg{filter:drop-shadow(7px 2px 0 rgba(0,0,0,.3)) contrast(1.15)}
+.ph-flash::after{content:"";position:absolute;inset:0;z-index:2;opacity:.3;mix-blend-mode:multiply;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.img > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.chip{position:absolute;left:10px;bottom:10px;z-index:3;background:var(--cream);color:var(--green);padding:2px 8px;font-weight:700;font-size:12px}
+/* load sequence */
+.load{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:60vh}
+@media (max-width:700px){.load{grid-template-columns:1fr;gap:24px}}
+.stage{position:relative;width:min(340px,80vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;justify-self:center;background:var(--tint)}
+.build{width:52%;display:flex;clip-path:inset(100% 0 0 0);transition:clip-path .7s cubic-bezier(.6,0,.2,1)}
+.build svg{width:100%;height:auto;display:block;--prod:var(--green);--cap:var(--mid);--lbl:var(--cream)}
+.vf{position:absolute;inset:14px;opacity:0;transition:opacity .4s,inset .5s;
+  background:
+   linear-gradient(var(--green),var(--green)) top left/22px 1.5px no-repeat, linear-gradient(var(--green),var(--green)) top left/1.5px 22px no-repeat,
+   linear-gradient(var(--green),var(--green)) top right/22px 1.5px no-repeat, linear-gradient(var(--green),var(--green)) top right/1.5px 22px no-repeat,
+   linear-gradient(var(--green),var(--green)) bottom left/22px 1.5px no-repeat, linear-gradient(var(--green),var(--green)) bottom left/1.5px 22px no-repeat,
+   linear-gradient(var(--green),var(--green)) bottom right/22px 1.5px no-repeat, linear-gradient(var(--green),var(--green)) bottom right/1.5px 22px no-repeat}
+.vf.on{opacity:1;inset:6px}
+.rec{position:absolute;top:14px;left:16px;font-size:11px;opacity:0;transition:opacity .3s}
+.vf.on + .rec{opacity:1}
+.rec::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+@media (prefers-reduced-motion:no-preference){.vf.on + .rec::before{animation:blink 1s steps(1) infinite}}
+.shutter{position:absolute;inset:0;overflow:hidden;z-index:4;pointer-events:none}
+.blade{position:absolute;left:0;right:0;height:50%;background:var(--green);transition:transform .16s ease-in}
+.blade.top{top:0;transform:translateY(-102%)}
+.blade.bot{bottom:0;transform:translateY(102%)}
+.stage.snap .blade{transform:translateY(0)}
+.flash{position:fixed;inset:0;background:var(--cream);opacity:0;pointer-events:none;z-index:50}
+.flash.go{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.log{display:flex;flex-direction:column;gap:6px;min-width:0}
+.log .bar{font-size:13px;white-space:pre;margin-bottom:10px;overflow:hidden}
+.log .row{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;opacity:.3;transition:opacity .3s}
+.log .row.on{opacity:1}
+.log .row .w{font-weight:700;overflow-wrap:anywhere}
+.log .big{font-family:var(--serif);font-style:italic;font-size:clamp(34px,5vw,52px);line-height:1;margin-top:14px;min-height:1.1em;overflow-wrap:anywhere}
+.caret{display:inline-block;width:2px;height:.9em;background:currentColor;vertical-align:-.08em;margin-left:3px;animation:blink .7s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* reveal */
+.unlock{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--green);padding:10px 14px;align-self:flex-start}
+@media (prefers-reduced-motion:no-preference){.unlock.in{animation:pop .5s cubic-bezier(.3,1.6,.5,1) .4s both}@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}}
+.result{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px;row-gap:16px;border-top:1px solid var(--green);padding-top:16px}
+.result > div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.result .d{grid-column:span 1}
+.result .im{grid-column:4 / span 3}
+.result .name{font-weight:700}
+@media (max-width:760px){.result{grid-template-columns:repeat(2,minmax(0,1fr))}.result .d{grid-column:1/-1}.result .im{grid-column:1/-1;order:-1}}
+@media (prefers-reduced-motion:no-preference){.result.in{animation:pageIn .6s ease both}}
+
+/* archive */
+.arch-head,.arch-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:20px}
+.arch-head{padding-bottom:10px;border-bottom:1px solid var(--green)}
+.arch-head span:nth-child(3){grid-column:span 2}
+.arch-row{padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.arch-row > div{min-width:0}
+.arch-row .d{grid-column:span 2}
+.arch-row .im{grid-column:5 / span 2}
+.tag{font-size:11px;opacity:.7}
+@media (max-width:760px){.arch-head{display:none}.arch-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}.arch-row .im{grid-column:1/-1;order:-1}.arch-row .d{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="cols">
+    <div class="brand"><span class="mono-mark" aria-hidden="true">a/a</span><span>allyssa acevedo</span></div>
+    <span class="hide-s">Brand &amp; Graphic Designer</span>
+    <button class="navlink" id="tab-make" aria-current="true">Play</button>
+    <button class="navlink" id="tab-wall" aria-current="false">Archive (<span id="count">0</span>)</button>
+  </header>
+
+  <div class="hud" id="hud" aria-hidden="true">
+    <div><p class="lbl">[Game]</p><p>Imagined Brand Shop</p></div>
+    <div><p class="lbl">[Level]</p><div class="lvl" id="lvl"><i></i><i></i><i></i><i></i></div></div>
+    <div class="hide-s"><p class="lbl">[Brand no.]</p><p id="hud-no">#004</p></div>
+    <div class="hide-s"><p class="lbl">[Pieces]</p><p id="hud-pieces">0 / 6</p></div>
+  </div>
+
+  <section class="page" id="p-cat">
+    <h2>Level 01. What kind of brand are you <em>building</em>?</h2>
+    <div class="grid" id="cats"></div>
+    <div class="nav"><span></span><button class="btn" id="to-words">Next →</button></div>
+  </section>
+
+  <section class="page" id="p-words" hidden>
+    <h2>Level 02. Fill in the <em>blanks</em>.</h2>
+    <div class="sentence" id="sentence"></div>
+    <div class="tools"><span class="lbl">[Tip] Type your own word, or roll ⚄ for a random one.</span><button class="linkbtn" id="shuffleAll">Roll all →</button></div>
+    <div class="nav"><button class="btn ghost" data-back="p-cat">← Back</button><button class="btn" id="to-style">Next →</button></div>
+  </section>
+
+  <section class="page" id="p-style" hidden>
+    <h2>Level 03. Choose a <em>photography</em> style.</h2>
+    <div class="grid styles" id="styles"></div>
+    <div class="nav"><button class="btn ghost" data-back="p-words">← Back</button><button class="btn" id="make">Build my brand →</button></div>
+  </section>
+
+  <section class="page" id="p-load" hidden aria-live="polite">
+    <div class="load">
+      <div class="stage" id="stage">
+        <div class="build" id="build"></div>
+        <div class="vf" id="vf"></div><span class="rec">REC</span>
+        <div class="shutter"><div class="blade top"></div><div class="blade bot"></div></div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-reveal" hidden>
+    <h2>Level 04. Meet your <em>brand</em>.</h2>
+    <div id="result"></div>
+    <div class="nav"><button class="btn ghost" id="again">↺ Play again</button><button class="btn" id="addWall">Add to the archive →</button></div>
+  </section>
+
+  <section class="page" id="p-wall" hidden>
+    <h2>The <em>archive</em>. Every brand built at the booth.</h2>
+    <div>
+      <div class="arch-head"><span>[Title]</span><span>[Category]</span><span>[Details]</span></div>
+      <div id="wall"></div>
+    </div>
+  </section>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+const CATS = {
+  salt:{label:"Sea salt", noun:"sea salt"},
+  hair:{label:"Haircare", noun:"haircare line"},
+  book:{label:"Publishing", noun:"book publisher"},
+  film:{label:"3D film", noun:"3D motion film"},
+  event:{label:"Event", noun:"talk series"},
+  app:{label:"Wellness app", noun:"wellness app"}
+};
+const STYLES = {
+  studio:{label:"Studio", desc:"Clean backdrop, soft light"},
+  editorial:{label:"Editorial", desc:"Dark, dramatic shadows"},
+  lifestyle:{label:"Lifestyle", desc:"On a table, in real life"},
+  flatlay:{label:"Flat lay", desc:"Shot from above with props"},
+  macro:{label:"Close-up", desc:"Up close on the details"},
+  flash:{label:"Film flash", desc:"Direct flash, grainy 35mm"}
+};
+const BANK = {
+  name:["Lumo","Pebble","Sunday","Mochi","Velvet","Kilo","Tala","Noon","Bloom","Ojo","Haze","Pico"],
+  feel:["a road trip","grandma's kitchen","the first day of summer","a rainy bookstore","a late-night drive","the beach at 6am","a birthday party","Sunday morning","a quiet museum","a crowded market"],
+  color:["sage","cream","forest green","olive","moss","pearl","ivory","eucalyptus","chalk","pine"],
+  verb:["slow down","feel brave","dance","remember","rest","laugh more","be yourself","start over","daydream","celebrate"]
+};
+const KEYS=["name","feel","color","verb"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad=n=>String(n).padStart(3,"0");
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fit(el){el.style.width=Math.max(8,el.value.length+1)+'ch'}
+function setv(k,v){const el=$('f-'+k);el.value=v;fit(el);hudPieces()}
+
+/* Placeholder product silhouettes (stand-ins for the AI-generated image) */
+function shape(cat,name=""){
+  const s=name.length>7?8:10;
+  const lab=(y,sz)=>name?`<text x="50" y="${y}" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="700" font-size="${sz}" fill="var(--lbl)">${esc(name.slice(0,10).toLowerCase())}</text>`:"";
+  const P='fill="var(--prod)"',C='fill="var(--cap)"',o='<svg viewBox="0 0 100 130" aria-hidden="true">';
+  if(cat==="salt") return `${o}<rect x="24" y="8" width="52" height="18" rx="4" ${C}/><rect x="18" y="26" width="64" height="96" rx="12" ${P}/>${lab(80,s)}</svg>`;
+  if(cat==="hair") return `${o}<rect x="40" y="6" width="20" height="22" rx="4" ${C}/><rect x="26" y="28" width="48" height="94" rx="14" ${P}/>${lab(80,Math.min(s,8))}</svg>`;
+  if(cat==="book") return `${o}<rect x="14" y="12" width="72" height="108" rx="2" ${P}/><rect x="14" y="12" width="8" height="108" ${C}/>${lab(70,s)}</svg>`;
+  if(cat==="film") return `${o}<rect x="4" y="30" width="92" height="62" rx="4" ${P}/><rect x="40" y="94" width="20" height="6" ${C}/><rect x="28" y="100" width="44" height="4" rx="2" ${C}/>${lab(66,s)}</svg>`;
+  if(cat==="event") return `${o}<rect x="16" y="8" width="68" height="114" ${P}/><rect x="16" y="30" width="68" height="2" ${C}/><rect x="16" y="98" width="68" height="2" ${C}/><rect x="49" y="8" width="2" height="22" ${C}/>${lab(68,s)}</svg>`;
+  return `${o}<rect x="28" y="6" width="44" height="118" rx="10" ${P}/><rect x="42" y="12" width="16" height="4" rx="2" ${C}/>${lab(70,Math.min(s,7))}</svg>`;
+}
+const photo=(b,note)=>b.img
+  ? `<div class="img"><img src="${esc(b.img)}" alt="${esc(b.name)} product photo"><span class="chip">${esc(b.name.toLowerCase())}</span></div>`
+  : `<div class="img ph-${b.style}">${shape(b.cat,b.name)}${note?'<span class="note">[AI product image goes here]</span>':''}</div>`;
+
+/* Runway image generation (works when hosted with the Netlify functions; falls back to the placeholder otherwise) */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function generateImage(b){
+  try{
+    const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({cat:b.cat,style:b.style,feel:b.feel,color:b.color,verb:b.verb})});
+    if(!r.ok) return null;
+    const {id}=await r.json(); if(!id) return null;
+    const t0=Date.now();
+    while(Date.now()-t0<90000){
+      await sleep(2000);
+      const s=await (await fetch("/api/status?id="+encodeURIComponent(id))).json();
+      if(s.status==="SUCCEEDED"&&s.url){
+        await new Promise(res=>{const im=new Image();im.onload=im.onerror=res;im.src=s.url});
+        return s.url;
+      }
+      if(s.status==="FAILED"||s.error) return null;
+    }
+  }catch(e){}
+  return null;
+}
+
+let cat="salt",style="studio",made=null,styleChosen=false;
+let brands=[
+  {cat:"salt",name:"Tala",feel:"the beach at 6am",color:"pearl",verb:"slow down",style:"flatlay",n:1,ex:true},
+  {cat:"book",name:"Ojo",feel:"a rainy bookstore",color:"ivory",verb:"remember",style:"editorial",n:2,ex:true},
+  {cat:"film",name:"Haze",feel:"a late-night drive",color:"moss",verb:"daydream",style:"flash",n:3,ex:true}
+];
+try{const s=JSON.parse(localStorage.getItem("ibs-wall-v4")||"null");if(Array.isArray(s)&&s.length)brands=s;}catch(e){}
+function save(){try{localStorage.setItem("ibs-wall-v4",JSON.stringify(brands))}catch(e){}}
+
+/* HUD */
+function hudPieces(){
+  const filled=KEYS.filter(k=>$("f-"+k)&&$("f-"+k).value.trim()).length;
+  $("hud-pieces").textContent=`${1+filled+(styleChosen?1:0)} / 6`;
+}
+const ORDER={"p-cat":1,"p-words":2,"p-style":3,"p-load":4,"p-reveal":4};
+function go(id){
+  document.querySelectorAll(".page").forEach(p=>{p.hidden=p.id!==id;p.classList.remove("enter")});
+  const p=$(id);void p.offsetWidth;p.classList.add("enter");
+  const n=ORDER[id]||0;
+  $("hud").hidden=!n;
+  $("lvl").querySelectorAll("i").forEach((s,i)=>s.classList.toggle("on",i<n));
+  $("hud-no").textContent="#"+pad(made?made.n:brands.length+1);
+  const wall=id==="p-wall";
+  $("tab-make").setAttribute("aria-current",!wall);$("tab-wall").setAttribute("aria-current",wall);
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>go(b.dataset.back));
+$("to-words").onclick=()=>go("p-words");
+$("to-style").onclick=()=>{KEYS.forEach(k=>{if(!$("f-"+k).value.trim())setv(k,pick(BANK[k]))});renderStyles();go("p-style")};
+$("tab-make").onclick=()=>go("p-cat");
+$("tab-wall").onclick=()=>{renderWall();go("p-wall")};
+
+/* Level 1 */
+function renderCats(){
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v],i)=>
+    `<button class="opt" data-k="${k}" aria-pressed="${k===cat}"><span class="num">[0${i+1}]</span><span class="check">✓</span><span class="icon">${shape(k)}</span><span>${v.label}</span></button>`).join("");
+  $("cats").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{cat=b.dataset.k;renderCats();renderSentence(true)});
+}
+/* Level 2 */
+function blank(key,ph){return `<span class="blank"><input id="f-${key}" placeholder="${ph}" autocomplete="off"><button class="dice" data-k="${key}" aria-label="Random ${ph}">⚄</button></span>`}
+function renderSentence(keep){
+  const vals=keep?Object.fromEntries(KEYS.map(k=>[k,$("f-"+k)?.value||""])):{};
+  $("sentence").innerHTML=`Meet ${blank("name","name")}, a <span class="fixed">${CATS[cat].noun}</span> that feels like ${blank("feel","a place or memory")}. It's ${blank("color","color")}, and it's made so you can ${blank("verb","verb")}.`;
+  for(const k in vals)setv(k,vals[k]);
+  $("sentence").querySelectorAll("input").forEach(i=>i.oninput=()=>{fit(i);hudPieces()});
+  $("sentence").querySelectorAll(".dice").forEach(b=>b.onclick=()=>setv(b.dataset.k,pick(BANK[b.dataset.k])));
+  hudPieces();
+}
+$("shuffleAll").onclick=()=>KEYS.forEach(k=>setv(k,pick(BANK[k])));
+/* Level 3 */
+function renderStyles(){
+  const name=$("f-name").value.trim();
+  $("styles").innerHTML=Object.entries(STYLES).map(([k,v],i)=>
+    `<button class="opt" data-k="${k}" aria-pressed="${k===style}"><span class="check">✓</span>${photo({cat,name,style:k})}<span class="meta"><span>[0${i+1}] ${v.label}</span><small>${v.desc}</small></span></button>`).join("");
+  $("styles").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{style=b.dataset.k;styleChosen=true;hudPieces();renderStyles()});
+}
+
+/* Generation load sequence */
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,250):ms));
+const barText=p=>{const n=Math.round(p*16);return `[${"█".repeat(n)}${"░".repeat(16-n)}] ${String(Math.round(p*100)).padStart(3," ")}%`};
+async function typeOut(el,text){
+  if(reduce){el.textContent=text;return}
+  el.innerHTML='<span></span><span class="caret"></span>';
+  for(let i=1;i<=text.length;i++){el.firstChild.textContent=text.slice(0,i);await wait(90)}
+}
+async function runLoad(b){
+  go("p-load");
+  const gen=generateImage(b);
+  const build=$("build"),stage=$("stage"),log=$("log");
+  build.style.transition="none";build.style.clipPath="inset(100% 0 0 0)";void build.offsetWidth;build.style.transition="";
+  build.innerHTML=shape(b.cat,b.name);$("vf").classList.remove("on");stage.classList.remove("snap");
+  const steps=[
+    ["starting with the why",`so you can ${b.verb}`],
+    ["choosing the category",CATS[b.cat].noun],
+    ["finding the feeling",`like ${b.feel}`],
+    ["mixing the color",b.color],
+    ["setting up the shot",`${STYLES[b.style].label.toLowerCase()} photography`]
+  ];
+  log.innerHTML=`<p class="lbl">[Building brand #${pad(b.n)}]</p><div class="bar" id="bar">${barText(0)}</div>`+
+    steps.map(([k,w])=>`<div class="row"><span>·</span><span>${k}… <span class="w">${esc(w)}</span></span></div>`).join("")+
+    `<div class="row" id="devrow"><span>·</span><span>developing the photo… <span class="w">via Runway</span></span></div><div class="big" id="bigname"></div>`;
+  const rows=log.querySelectorAll(".row");
+  for(let i=0;i<steps.length;i++){
+    rows[i].classList.add("on");rows[i].firstChild.textContent="✓";
+    $("bar").textContent=barText((i+1)/(steps.length+1));
+    build.style.clipPath=`inset(${100-(i+1)*20}% 0 0 0)`;
+    if(i===4)$("vf").classList.add("on");
+    await wait(850);
+  }
+  await typeOut($("bigname"),b.name);
+  $("devrow").classList.add("on");
+  let p=5/6,live=true;
+  const tick=setInterval(()=>{if(!live)return;p=Math.min(.99,p+(1-p)*.08);$("bar").textContent=barText(p)},400);
+  const url=await gen; live=false; clearInterval(tick);
+  if(url) b.img=url;
+  $("devrow").firstChild.textContent=url?"✓":"–";
+  if(!url) $("devrow").querySelector(".w").textContent="placeholder (no generator connected)";
+  $("bar").textContent=barText(1);
+  await wait(600);
+  stage.classList.add("snap");
+  if(!reduce){$("flash").classList.remove("go");void $("flash").offsetWidth;$("flash").classList.add("go")}
+  await wait(220);
+  $("result").innerHTML=card(b);
+  go("p-reveal");
+  stage.classList.remove("snap");
+}
+function card(b){
+  return `<div style="display:flex;flex-direction:column;gap:22px">
+   <div class="unlock in"><span>✦</span><span><b>Brand unlocked.</b> #${pad(b.n)} joins the booth archive</span></div>
+   <div class="result in">
+    <div><p class="lbl">[Title]</p><p class="name">${esc(b.name)}</p></div>
+    <div><p class="lbl">[Category]</p><p>${CATS[b.cat].label},<br>${STYLES[b.style].label} photo</p></div>
+    <div class="d"><p class="lbl">[Details]</p><p>A ${esc(CATS[b.cat].noun)} that feels like ${esc(b.feel)}. It's ${esc(b.color)}, made so you can ${esc(b.verb)}.</p></div>
+    <div class="im">${photo(b,true)}</div>
+   </div></div>`;
+}
+$("make").onclick=()=>{
+  const g=k=>$("f-"+k).value.trim()||pick(BANK[k]);
+  made={cat,style,name:g("name"),feel:g("feel"),color:g("color"),verb:g("verb"),n:brands.length+1};
+  runLoad(made);
+};
+$("addWall").onclick=()=>{if(!made)return;brands.push(made);made=null;save();reset();renderWall();go("p-wall")};
+$("again").onclick=()=>{made=null;reset();go("p-cat")};
+function reset(){cat="salt";style="studio";styleChosen=false;renderCats();renderSentence(false)}
+
+function renderWall(){
+  $("count").textContent=brands.length;
+  $("wall").innerHTML=brands.slice().reverse().map(b=>`<div class="arch-row">
+    <div><strong>${esc(b.name)}</strong><br><span class="tag">#${pad(b.n)}${b.ex?" · example":""}</span></div>
+    <div>${CATS[b.cat].label},<br>${STYLES[b.style||"studio"].label}</div>
+    <div class="d">Feels like ${esc(b.feel)}. Made so you can ${esc(b.verb)}.</div>
+    <div class="im">${photo({...b,style:b.style||"studio"})}</div></div>`).join("");
+}
+
+renderCats();renderSentence(false);renderWall();go("p-cat");
+</script>
+
+</body>
+</html>
