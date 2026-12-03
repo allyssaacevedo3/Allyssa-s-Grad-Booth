@@ -4,10 +4,10 @@
 const CAT = {
   salt:  "a jar of artisanal sea salt",
   hair:  "a bottle of shampoo from a haircare line",
-  book:  "a hardcover book",
-  film:  "an abstract 3D-rendered sculptural scene, a still frame from a 3D motion film",
-  event: "a printed poster for a design talk series, hanging on a wall",
-  app:   "a smartphone showing a calm wellness app screen"
+  book:  "a hardcover book from a speciality publisher",
+  film:  "a sleek TV screen showing an abstract 3D motion graphic, for an indie motion graphics streaming service",
+  event: "a printed event poster hanging on a wall",
+  app:   "a smartphone showing a calm health and wellness app screen"
 };
 const STYLE = {
   studio:    "Studio product photography, seamless backdrop, soft diffused light",
