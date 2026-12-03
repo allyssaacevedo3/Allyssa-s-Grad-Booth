@@ -76,6 +76,14 @@ h2{font-family:var(--mono);font-weight:700;font-size:max(20px,calc(var(--u) * 27
 .styles .box .tl,.styles .box .bl{background:var(--bg);padding:1px 5px;left:6px}
 .styles .box .tl{top:6px}.styles .box .bl{bottom:6px;right:auto}
 
+/* fit-to-screen for the two choice pages: all six boxes visible without scrolling */
+@media (min-width:761px){
+  body.fit .wrap{height:100vh;height:100dvh;min-height:0}
+  body.fit main,body.fit .page:not([hidden]){min-height:0}
+  body.fit .page:not([hidden]) .body{flex:1;min-height:0}
+  body.fit .boxes{height:100%;align-content:start;grid-template-rows:repeat(2,min(calc((100% - var(--u) * 24) / 2),calc(var(--u) * 242)))}
+  body.fit .box{aspect-ratio:auto;height:100%}
+}
 /* sentence */
 .sentence{font-size:max(28px,calc(var(--u) * 64));line-height:1.42;letter-spacing:-.01em}
 .blank{display:inline-flex;align-items:flex-end;gap:6px;vertical-align:baseline}
@@ -313,6 +321,7 @@ function go(id){
   document.querySelectorAll(".page").forEach(p=>{p.hidden=p.id!==id;p.classList.remove("enter")});
   const p=$(id);void p.offsetWidth;p.classList.add("enter");
   $("hud").hidden=!HUD_PAGES.includes(id);
+  document.body.classList.toggle("fit",id==="p-cat"||id==="p-style");
   $("hud-no").textContent=pad(made?made.n:brands.length+1);
   const wall=id==="p-wall";
   $("tab-make").setAttribute("aria-current",!wall);$("tab-wall").setAttribute("aria-current",wall);
