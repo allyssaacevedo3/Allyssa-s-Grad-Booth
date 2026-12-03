@@ -291,7 +291,7 @@ async function generateImage(b){
   try{
     const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({cat:b.cat,style:b.style,feel:b.feel,color:b.color,verb:b.verb})});
-    if(!r.ok) return null;
+    if(!r.ok){console.warn("Runway generate failed",r.status,await r.text());return null;}
     const {id}=await r.json(); if(!id) return null;
     const t0=Date.now();
     while(Date.now()-t0<90000){
@@ -301,7 +301,7 @@ async function generateImage(b){
         await new Promise(res=>{const im=new Image();im.onload=im.onerror=res;im.src=s.url});
         return s.url;
       }
-      if(s.status==="FAILED"||s.error) return null;
+      if(s.status==="FAILED"||s.error){console.warn("Runway task failed",s);return null;}
     }
   }catch(e){}
   return null;

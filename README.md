@@ -8,7 +8,15 @@ This folder is a ready-to-deploy Vercel project:
 
 The page shows the load sequence while Runway works. If generation fails, times out after 90 seconds, or the site has no key, the page falls back to the placeholder product shape. The game never breaks.
 
-## What you need to do (one time)
+## Run it on your own laptop (private)
+
+1. Install Node.js (the LTS version) from https://nodejs.org.
+2. Download this repo (Code → Download ZIP on GitHub) and unzip it.
+3. In the folder, copy `.env.example`, rename the copy to `.env`, and paste your Runway API key after `RUNWAYML_API_SECRET=`.
+4. Open Terminal, type `cd ` (with a space), drag the folder into the window, press Enter, then run `node server.js`.
+5. Open http://localhost:3000. Only this computer can reach it. Any Runway error prints in the Terminal window.
+
+## Hosting on Vercel (public, optional)
 
 1. **Get a Runway API key.** Sign in at https://dev.runway.com, create a project, and create an API key. API credits are bought in that developer portal, at $0.01 per credit. `gen4_image` costs about 5 credits for a 720p image and 8 for 1080p, so roughly 5 to 8 cents per visitor. Your regular Runway app plan may not include API credits.
 2. **Add the key to Vercel.** Open the project in Vercel, go to *Settings → Environment Variables*, and add `RUNWAYML_API_SECRET` with your key as the value. Never paste the key into the page.
