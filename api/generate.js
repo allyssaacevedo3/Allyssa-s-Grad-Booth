@@ -21,7 +21,7 @@ const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|fag|porn|nude|naked|sex|kill|gun|blo
 const clean = (v) => String(v ?? "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 40);
 
 export async function POST(req) {
-  const key = process.env.RUNWAYML_API_SECRET;
+  const key = process.env.RUNWAYML_API_SECRET || process.env.Allyssas_Booth;
   if (!key) return Response.json({ error: "RUNWAYML_API_SECRET is not set" }, { status: 500 });
 
   let b;

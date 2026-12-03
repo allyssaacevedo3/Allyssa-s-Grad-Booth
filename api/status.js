@@ -1,6 +1,6 @@
 // Vercel function: GET /api/status?id=... → { status, url } once Runway finishes the task
 export async function GET(req) {
-  const key = process.env.RUNWAYML_API_SECRET;
+  const key = process.env.RUNWAYML_API_SECRET || process.env.Allyssas_Booth;
   const id = new URL(req.url).searchParams.get("id") || "";
   if (!key || !/^[\w-]{8,64}$/.test(id)) return Response.json({ error: "bad request" }, { status: 400 });
   const r = await fetch(`https://api.dev.runwayml.com/v1/tasks/${id}`, {
