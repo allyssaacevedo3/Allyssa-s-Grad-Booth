@@ -126,7 +126,7 @@ export function createRunwayMcp({ dir, port }) {
     const args = {};
     args[pick(props, ["prompt", "promptText", "prompt_text", "text"]) || "prompt"] = prompt;
     const modelKey = pick(props, ["model", "modelId", "model_id"]);
-    if (modelKey) args[modelKey] = process.env.RUNWAY_MCP_MODEL || "nano-banana-pro";
+    if (modelKey) args[modelKey] = process.env.RUNWAY_MCP_MODEL || "nano-banana-2-lite";
     const ratioKey = pick(props, ["aspectRatio", "aspect_ratio", "ratio"]);
     if (ratioKey) {
       const allowed = props[ratioKey].enum;

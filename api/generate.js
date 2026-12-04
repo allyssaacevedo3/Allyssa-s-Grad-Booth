@@ -9,6 +9,15 @@ const CAT = {
   event: "a printed event poster hanging on a wall",
   app:   "a smartphone showing a calm health and wellness app screen"
 };
+// Where the brand name appears in the image, per category.
+const NAME_ON = {
+  salt:  (n) => `The jar has a printed label that reads "${n}" in clean, simple typography`,
+  hair:  (n) => `The bottle has a printed label that reads "${n}" in clean, simple typography`,
+  book:  (n) => `The book cover shows the title "${n}" in clean, simple typography`,
+  film:  (n) => `The screen shows the wordmark "${n}" in clean, simple typography`,
+  event: (n) => `The poster headline reads "${n}" in clean, simple typography`,
+  app:   (n) => `The app screen header reads "${n}" in clean, simple typography`
+};
 const STYLE = {
   studio:    "Studio product photography, seamless backdrop, soft diffused light",
   editorial: "Editorial product photography, dark moody background, dramatic hard light, deep shadows",
@@ -25,12 +34,16 @@ export function readBrand(b) {
   const cat = CAT[b?.cat] ? b.cat : "salt";
   const style = STYLE[b?.style] ? b.style : "studio";
   const feel = clean(b?.feel), color = clean(b?.color), verb = clean(b?.verb);
-  const blocked = [feel, color, verb].some((w) => BLOCK.test(w));
-  return { cat, style, feel, color, verb, blocked };
+  const name = clean(b?.name).slice(0, 24);
+  const blocked = [name, feel, color, verb].some((w) => BLOCK.test(w));
+  return { cat, style, name, feel, color, verb, blocked };
 }
-export function buildPrompt({ cat, style, feel, color, verb }) {
+export function buildPrompt({ cat, style, name, feel, color, verb }) {
+  const label = name
+    ? `${NAME_ON[cat](name)}, spelled exactly as written. No other words, letters, or logos anywhere.`
+    : "No text, no letters, no logos.";
   return `${STYLE[style]}. ${CAT[cat]}, ${color} color palette, evoking the feeling of ${feel}, ` +
-    `made to help people ${verb}. Unbranded product, no text, no letters, no logos.`;
+    `made to help people ${verb}. ${label}`;
 }
 
 export async function POST(req) {
@@ -39,14 +52,9 @@ export async function POST(req) {
 
   let b;
   try { b = await req.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400 }); }
-  const cat = CAT[b.cat] ? b.cat : "salt";
-  const style = STYLE[b.style] ? b.style : "studio";
-  const feel = clean(b.feel), color = clean(b.color), verb = clean(b.verb);
-  if ([feel, color, verb].some((w) => BLOCK.test(w))) {
-    return Response.json({ error: "blocked" }, { status: 422 });
-  }
-
-  const promptText = buildPrompt({ cat, style, feel, color, verb });
+  const brand = readBrand(b);
+  if (brand.blocked) return Response.json({ error: "blocked" }, { status: 422 });
+  const promptText = buildPrompt(brand);
 
   const r = await fetch("https://api.dev.runwayml.com/v1/text_to_image", {
     method: "POST",

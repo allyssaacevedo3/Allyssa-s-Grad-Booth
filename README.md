@@ -19,7 +19,7 @@ The local server signs in to Runway MCP (https://mcp.runwayml.com/mcp) with your
 5. The first time, a Runway sign-in page opens. Sign in and allow access. The sign-in is saved in `.runway-mcp.json` on this laptop only.
 6. Open http://localhost:3000. Only this computer can reach it. Errors print in the Terminal window.
 
-Optional settings go in a `.env` file (see `.env.example`), such as `RUNWAY_MCP_MODEL=nano-banana-pro`. `npm run tools` prints every tool Runway offers and its settings.
+Optional settings go in a `.env` file (see `.env.example`), such as `RUNWAY_MCP_MODEL=nano-banana-2-lite`. `npm run tools` prints every tool Runway offers and its settings.
 
 ## Hosting on Vercel (public, optional)
 

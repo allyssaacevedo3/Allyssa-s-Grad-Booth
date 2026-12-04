@@ -290,7 +290,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function generateImage(b){
   try{
     const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({cat:b.cat,style:b.style,feel:b.feel,color:b.color,verb:b.verb})});
+      body:JSON.stringify({cat:b.cat,style:b.style,name:b.name,feel:b.feel,color:b.color,verb:b.verb})});
     if(!r.ok){console.warn("Runway generate failed",r.status,await r.text());return null;}
     const {id}=await r.json(); if(!id) return null;
     const t0=Date.now();
