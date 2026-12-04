@@ -93,7 +93,9 @@ const server = http.createServer(async (req, res) => {
         let extra = {};
         try { extra = await refs.pick(await mcp.connect(), brand); }
         catch (e) { console.error("[references]", e.message || e); }
-        try { return await mcp.generate(buildPrompt(brand), extra); }
+        let prompt = buildPrompt(brand);
+        if (extra.hasLabel) prompt = prompt.replace("in clean, simple typography", "in the typeface of @label");
+        try { return await mcp.generate(prompt, extra); }
         catch (e) {
           if (!extra.referenceImages?.length) throw e;
           console.error("[Runway MCP] failed with references, retrying without them:", e.message || e);

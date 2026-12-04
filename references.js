@@ -108,8 +108,8 @@ export function createReferences({ dir }) {
     const lines = [];
     if (styleRefs.length) lines.push(`Match the lighting, background, surface, camera angle and color grade of ${styleRefs.map((r) => "@" + r.tag).join(" and ")}, but not their objects.`);
     if (productRef.length) lines.push("The product's shape, material and packaging follow @product.");
-    if (labelRef.length) lines.push("Design the label like @label: same layout, typeface and margins, with its text replaced by the brand name.");
-    return { referenceImages: [...styleRefs, ...productRef, ...labelRef], promptLines: lines.join(" ") };
+    if (labelRef.length) lines.push("Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers) entirely.");
+    return { referenceImages: [...styleRefs, ...productRef, ...labelRef], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
   }
 
   function summary() {
