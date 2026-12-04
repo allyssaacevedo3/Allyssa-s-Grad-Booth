@@ -41,13 +41,15 @@ export function readBrand(b) {
 }
 export function buildPrompt({ cat, style, name, feel, color, verb }) {
   const label = name
-    ? `${NAME_ON[cat](name)}, spelled exactly as written. No other words, letters, or logos anywhere.`
+    ? `${NAME_ON[cat](name)}, spelled exactly as written. The brand name appears only once in the image. No other words, letters, or logos anywhere.`
     : "No text, no letters, no logos.";
-  return `A product photograph of ${CAT[cat]}. ` +
-    `Setting and mood: ${feel}. Build the whole scene from that: the location, surfaces, props, textures, ` +
-    `wear and atmosphere should all clearly feel like ${feel}. ` +
-    `${color} is the dominant color of the product and the scene. The brand exists to help people ${verb}. ` +
-    `${label} Photography: ${STYLE[style]}.`;
+  return `A product photograph of ${CAT[cat]}, art directed for a small independent brand's campaign. ` +
+    `The world of the brand: ${feel}. Suggest that world through the setting and two or three specific, unexpected, ` +
+    `lived-in details, not a pile of obvious props; leave negative space and keep the product the clear hero. ` +
+    `${color} is the product's color and one accent in the scene, not a tint over everything. ` +
+    `The brand exists to help people ${verb}. ${label} Photography: ${STYLE[style]}. ` +
+    `Shot like a real photograph by a brand photographer: considered off-center composition, real wear and imperfections, ` +
+    `no stock-photo or 3D-render look.`;
 }
 
 export async function POST(req) {

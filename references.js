@@ -108,7 +108,9 @@ export function createReferences({ dir }) {
     const lines = [];
     if (styleRefs.length) lines.push(`${styleRefs.map((r) => "@" + r.tag).join(" and ")} ${styleRefs.length > 1 ? "are" : "is"} only a lighting reference: match the quality and direction of light, contrast and color grade. Do not copy ${styleRefs.length > 1 ? "their" : "its"} setting, background, room, props, objects, brands or text; the setting comes from the description above.`);
     if (productRef.length) lines.push("@product shows only the product's shape, material and packaging; ignore its background and setting.");
-    if (labelRef.length) lines.push("Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers) entirely.");
+    if (labelRef.length) lines.push(["film", "app", "event"].includes(cat)
+      ? "Set the brand name in the typeface of @label only. Do not add a label, sticker or tag anywhere."
+      : "Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers) entirely.");
     // Product first: models treat the first reference as the subject.
     return { referenceImages: [...productRef, ...labelRef, ...styleRefs], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
   }
