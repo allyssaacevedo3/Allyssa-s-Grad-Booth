@@ -294,7 +294,7 @@ async function generateImage(b){
     if(!r.ok){console.warn("Runway generate failed",r.status,await r.text());return null;}
     const {id}=await r.json(); if(!id) return null;
     const t0=Date.now();
-    while(Date.now()-t0<90000){
+    while(Date.now()-t0<180000){
       await sleep(2000);
       const s=await (await fetch("/api/status?id="+encodeURIComponent(id))).json();
       if(s.status==="SUCCEEDED"&&s.url){

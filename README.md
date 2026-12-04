@@ -8,13 +8,18 @@ This folder is a ready-to-deploy Vercel project:
 
 The page shows the load sequence while Runway works. If generation fails, times out after 90 seconds, or the site has no key, the page falls back to the placeholder product shape. The game never breaks.
 
-## Run it on your own laptop (private)
+## Run it on your own laptop (private, uses your Runway plan credits)
+
+The local server signs in to Runway MCP (https://mcp.runwayml.com/mcp) with your normal Runway account, so images use the same credits as the Runway app. No API key needed.
 
 1. Install Node.js (the LTS version) from https://nodejs.org.
 2. Download this repo (Code → Download ZIP on GitHub) and unzip it.
-3. In the folder, copy `.env.example`, rename the copy to `.env`, and paste your Runway API key after `RUNWAYML_API_SECRET=`.
-4. Open Terminal, type `cd ` (with a space), drag the folder into the window, press Enter, then run `node server.js`.
-5. Open http://localhost:3000. Only this computer can reach it. Any Runway error prints in the Terminal window.
+3. Open Terminal, type `cd ` (with a space), drag the folder into the window, and press Enter.
+4. Run `npm install` (once), then `npm start`.
+5. The first time, a Runway sign-in page opens. Sign in and allow access. The sign-in is saved in `.runway-mcp.json` on this laptop only.
+6. Open http://localhost:3000. Only this computer can reach it. Errors print in the Terminal window.
+
+Optional settings go in a `.env` file (see `.env.example`), such as `RUNWAY_MCP_MODEL=nano-banana-pro`. `npm run tools` prints every tool Runway offers and its settings.
 
 ## Hosting on Vercel (public, optional)
 

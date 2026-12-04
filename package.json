@@ -2,5 +2,12 @@
   "name": "imagined-brand-shop",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "tools": "node server.js --tools"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
 }

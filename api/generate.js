@@ -20,6 +20,19 @@ const STYLE = {
 const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|fag|porn|nude|naked|sex|kill|gun|blood|nazi)\w*/i;
 const clean = (v) => String(v ?? "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 40);
 
+// Shared with the local server (server.js), which can send the same prompt through Runway MCP.
+export function readBrand(b) {
+  const cat = CAT[b?.cat] ? b.cat : "salt";
+  const style = STYLE[b?.style] ? b.style : "studio";
+  const feel = clean(b?.feel), color = clean(b?.color), verb = clean(b?.verb);
+  const blocked = [feel, color, verb].some((w) => BLOCK.test(w));
+  return { cat, style, feel, color, verb, blocked };
+}
+export function buildPrompt({ cat, style, feel, color, verb }) {
+  return `${STYLE[style]}. ${CAT[cat]}, ${color} color palette, evoking the feeling of ${feel}, ` +
+    `made to help people ${verb}. Unbranded product, no text, no letters, no logos.`;
+}
+
 export async function POST(req) {
   const key = process.env.RUNWAYML_API_SECRET || process.env.Allyssas_Booth;
   if (!key) return Response.json({ error: "RUNWAYML_API_SECRET is not set" }, { status: 500 });
@@ -33,9 +46,7 @@ export async function POST(req) {
     return Response.json({ error: "blocked" }, { status: 422 });
   }
 
-  const promptText =
-    `${STYLE[style]}. ${CAT[cat]}, ${color} color palette, evoking the feeling of ${feel}, ` +
-    `made to help people ${verb}. Unbranded product, no text, no letters, no logos.`;
+  const promptText = buildPrompt({ cat, style, feel, color, verb });
 
   const r = await fetch("https://api.dev.runwayml.com/v1/text_to_image", {
     method: "POST",
