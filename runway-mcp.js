@@ -105,9 +105,11 @@ export function createRunwayMcp({ dir, port }) {
     const text = parts.join("\n");
     let data = {};
     for (const p of parts) { try { Object.assign(data, JSON.parse(p)); } catch {} }
-    const url = image ||
-      text.match(/https:\/\/[^\s"'<>)\]]+\.(?:png|jpe?g|webp)(?:\?[^\s"'<>)\]]*)?/i)?.[0] ||
-      (Array.isArray(data.output) && data.output[0]) || data.url || data.imageUrl || data.image_url || null;
+    // A pending task's reply also lists the reference image links, so never read a URL from it.
+    const pending = /pending|running|queued/i.test(String(data.kind || "") + " " + String(data.status || ""));
+    const structured = (Array.isArray(data.output) && data.output[0]) || data.url || data.imageUrl || data.image_url || null;
+    const url = pending ? null : image || structured ||
+      (Object.keys(data).length ? null : text.match(/https:\/\/[^\s"'<>)\]]+\.(?:png|jpe?g|webp)(?:\?[^\s"'<>)\]]*)?/i)?.[0]) || null;
     const taskId = data.taskId || data.task_id || data.id || text.match(/task[_ ]?id["':\s]+([\w-]{8,})/i)?.[1] || null;
     const status = String(data.status || "").toUpperCase();
     return { url, taskId, status, failed: r?.isError || /FAIL|ERROR|CANCEL/.test(status), text };

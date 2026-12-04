@@ -106,10 +106,11 @@ export function createReferences({ dir }) {
     const labelRef = labelFile ? [ref(labelFile, "label")].filter(Boolean) : [];
 
     const lines = [];
-    if (styleRefs.length) lines.push(`Match the lighting, background, surface, camera angle and color grade of ${styleRefs.map((r) => "@" + r.tag).join(" and ")}, but not their objects.`);
+    if (styleRefs.length) lines.push(`Use ${styleRefs.map((r) => "@" + r.tag).join(" and ")} only for lighting, background, surface, camera angle and color grade. Do not copy any object, bottle, packaging, brand name, logo or text from ${styleRefs.length > 1 ? "them" : "it"}.`);
     if (productRef.length) lines.push("The product's shape, material and packaging follow @product.");
     if (labelRef.length) lines.push("Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers) entirely.");
-    return { referenceImages: [...styleRefs, ...productRef, ...labelRef], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
+    // Product first: models treat the first reference as the subject.
+    return { referenceImages: [...productRef, ...labelRef, ...styleRefs], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
   }
 
   function summary() {
