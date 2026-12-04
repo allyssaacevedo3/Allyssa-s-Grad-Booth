@@ -115,7 +115,7 @@ export function createRunwayMcp({ dir, port }) {
 
   const pick = (props, names) => names.find((n) => props[n]);
 
-  async function generate(prompt) {
+  async function generate(prompt, extra = {}) {
     const c = await connect();
     const tools = (await c.listTools()).tools;
     const tool = tools.find((t) => t.name === (process.env.RUNWAY_MCP_TOOL || "generate_image")) ||
@@ -124,7 +124,9 @@ export function createRunwayMcp({ dir, port }) {
 
     const props = tool.inputSchema?.properties || {};
     const args = {};
-    args[pick(props, ["prompt", "promptText", "prompt_text", "text"]) || "prompt"] = prompt;
+    args[pick(props, ["prompt", "promptText", "prompt_text", "text"]) || "prompt"] =
+      extra.promptLines ? `${prompt} ${extra.promptLines}` : prompt;
+    if (extra.referenceImages?.length && props.referenceImages) args.referenceImages = extra.referenceImages;
     const modelKey = pick(props, ["model", "modelId", "model_id"]);
     if (modelKey) args[modelKey] = process.env.RUNWAY_MCP_MODEL || "nano-banana-2-lite";
     const ratioKey = pick(props, ["aspectRatio", "aspect_ratio", "ratio"]);
@@ -134,7 +136,7 @@ export function createRunwayMcp({ dir, port }) {
       if (!allowed || allowed.includes(want)) args[ratioKey] = want;
     }
 
-    console.log(`Runway MCP → ${tool.name}`, JSON.stringify(args));
+    console.log(`Runway MCP → ${tool.name}`, JSON.stringify({ ...args, referenceImages: (args.referenceImages || []).map((r) => r.tag) }));
     let out = readResult(await c.callTool({ name: tool.name, arguments: args }, undefined, { timeout: 180000 }));
     if (out.failed) throw new Error(out.text);
     if (out.url) return out.url;

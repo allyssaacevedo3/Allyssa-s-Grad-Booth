@@ -21,6 +21,16 @@ The local server signs in to Runway MCP (https://mcp.runwayml.com/mcp) with your
 
 Optional settings go in a `.env` file (see `.env.example`), such as `RUNWAY_MCP_MODEL=nano-banana-2-lite`. `npm run tools` prints every tool Runway offers and its settings.
 
+## Reference images (keeps every image in your look)
+
+Drop images into the folders under `references/` in the booth folder (the booth creates them the first time it runs):
+
+- `references/styles/studio/`, `editorial/`, `lifestyle/`, `flatlay/`, `macro/`, `flash/`: 3 to 5 images per photography style.
+- `references/products/salt/`, `hair/`, `book/`, `film/`, `event/`, `app/`: 1 to 2 images of each product shape.
+- `references/label/`: your house label. A file with "template" in its name is used first.
+
+The booth uploads new or changed images to Runway on its own, once each, and sends 2 random style images, 1 product image, and the label with every generation. You don't need to restart it. See them all at http://localhost:3000/references. Set `REF_STYLE_COUNT=3` in `.env` to send more style images. Reference images stay on your laptop and are never committed to GitHub.
+
 ## Hosting on Vercel (public, optional)
 
 1. **Get a Runway API key.** Sign in at https://dev.runway.com, create a project, and create an API key. API credits are bought in that developer portal, at $0.01 per credit. `gen4_image` costs about 5 credits for a 720p image and 8 for 1080p, so roughly 5 to 8 cents per visitor. Your regular Runway app plan may not include API credits.

@@ -1,0 +1,123 @@
+// Reference pools: drop images into the references/ folders and the booth sends them to Runway
+// with every generation. New or changed images upload to Runway automatically (once each).
+//
+//   references/styles/<style>/     studio, editorial, lifestyle, flatlay, macro, flash
+//   references/products/<cat>/     salt, hair, book, film, event, app
+//   references/label/              your house label template
+import { readdirSync, readFileSync, writeFileSync, statSync, mkdirSync, existsSync } from "node:fs";
+import { join, extname, relative } from "node:path";
+
+export const STYLES = ["studio", "editorial", "lifestyle", "flatlay", "macro", "flash"];
+export const CATS = ["salt", "hair", "book", "film", "event", "app"];
+const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+const MAX_AGE = 3 * 24 * 3600 * 1000; // Runway asset links are signed; refresh them every few days
+const STYLE_COUNT = Number(process.env.REF_STYLE_COUNT) || 2; // style images sent per generation
+
+export function createReferences({ dir }) {
+  const root = join(dir, "references");
+  const cacheFile = join(root, ".uploaded.json");
+  for (const d of [...STYLES.map((s) => `styles/${s}`), ...CATS.map((c) => `products/${c}`), "label"]) {
+    mkdirSync(join(root, d), { recursive: true });
+  }
+  const loadCache = () => { try { return JSON.parse(readFileSync(cacheFile, "utf8")); } catch { return {}; } };
+
+  const list = (sub) => {
+    const p = join(root, sub);
+    if (!existsSync(p)) return [];
+    return readdirSync(p).filter((f) => MIME[extname(f).toLowerCase()] && !f.startsWith(".")).sort()
+      .map((f) => join(p, f));
+  };
+  const pools = () => ({
+    styles: Object.fromEntries(STYLES.map((s) => [s, list(`styles/${s}`)])),
+    products: Object.fromEntries(CATS.map((c) => [c, list(`products/${c}`)])),
+    label: list("label")
+  });
+  const stamp = (file) => { const s = statSync(file); return `${s.size}-${Math.round(s.mtimeMs)}`; };
+
+  const json = (r) => {
+    if (r?.structuredContent) return r.structuredContent;
+    for (const item of r?.content || []) { try { return JSON.parse(item.text); } catch {} }
+    throw new Error("Unexpected Runway reply: " + JSON.stringify(r).slice(0, 300));
+  };
+
+  async function upload(client, file) {
+    const bytes = readFileSync(file);
+    const filename = file.split(/[\\/]/).pop();
+    const mimeType = MIME[extname(file).toLowerCase()];
+    const init = json(await client.callTool({ name: "init_upload", arguments: { filename, fileSize: bytes.length, mimeType } }));
+    const parts = [];
+    for (let i = 0; i < init.uploadUrls.length; i++) {
+      const size = init.partSizeBytes || bytes.length;
+      const put = await fetch(init.uploadUrls[i], {
+        method: "PUT",
+        headers: init.uploadHeaders || { "Content-Type": mimeType },
+        body: bytes.subarray(i * size, (i + 1) * size)
+      });
+      if (!put.ok) throw new Error(`Upload of ${filename} failed: ${put.status} ${await put.text()}`);
+      parts.push({ partNumber: i + 1, etag: (put.headers.get("etag") || "").replace(/"/g, "") });
+    }
+    const done = json(await client.callTool({ name: "complete_upload", arguments: { uploadId: init.uploadId, parts, filename, mimeType } }));
+    const url = done.assetUrl || done.url;
+    if (!url) throw new Error("No asset URL for " + filename + ": " + JSON.stringify(done).slice(0, 300));
+    return { url, assetId: done.assetId || null };
+  }
+
+  // Upload anything new or changed. Safe to call before every generation: it only checks file dates.
+  let syncing = null;
+  async function sync(client) {
+    if (syncing) return syncing;
+    syncing = (async () => {
+      const cache = loadCache();
+      const p = pools();
+      const all = [...Object.values(p.styles).flat(), ...Object.values(p.products).flat(), ...p.label];
+      let n = 0;
+      for (const file of all) {
+        const key = relative(root, file), s = stamp(file);
+        if (cache[key]?.stamp === s && Date.now() - (cache[key].at || 0) < MAX_AGE) continue; // re-upload when the link may have expired
+        try {
+          cache[key] = { stamp: s, at: Date.now(), ...(await upload(client, file)) };
+          writeFileSync(cacheFile, JSON.stringify(cache, null, 2));
+          n++;
+          console.log(`Uploaded reference ${key}`);
+        } catch (e) { console.error(`[references] ${key}:`, e.message || e); }
+      }
+      if (n) console.log(`${n} reference image(s) uploaded to Runway.`);
+      return cache;
+    })().finally(() => (syncing = null));
+    return syncing;
+  }
+
+  const sample = (arr, k) => [...arr].sort(() => Math.random() - 0.5).slice(0, k);
+
+  // Pick references for one generation and the prompt lines that tell the model how to use them.
+  async function pick(client, { style, cat }) {
+    const cache = await sync(client);
+    const p = pools();
+    const ref = (file, tag) => {
+      const c = cache[relative(root, file)];
+      return c ? { url: c.url, tag, ...(c.assetId ? { assetId: c.assetId } : {}) } : null;
+    };
+    const styleRefs = sample(p.styles[style] || [], STYLE_COUNT).map((f, i) => ref(f, `style${i + 1}`)).filter(Boolean);
+    const productRef = sample(p.products[cat] || [], 1).map((f) => ref(f, "product")).filter(Boolean);
+    const labelFile = p.label.find((f) => /template/i.test(f)) || p.label[0];
+    const labelRef = labelFile ? [ref(labelFile, "label")].filter(Boolean) : [];
+
+    const lines = [];
+    if (styleRefs.length) lines.push(`Match the lighting, background, surface, camera angle and color grade of ${styleRefs.map((r) => "@" + r.tag).join(" and ")}, but not their objects.`);
+    if (productRef.length) lines.push("The product's shape, material and packaging follow @product.");
+    if (labelRef.length) lines.push("Design the label like @label: same layout, typeface and margins, with its text replaced by the brand name.");
+    return { referenceImages: [...styleRefs, ...productRef, ...labelRef], promptLines: lines.join(" ") };
+  }
+
+  function summary() {
+    const p = pools(), cache = loadCache();
+    const row = (files) => files.map((f) => ({ file: relative(root, f), uploaded: cache[relative(root, f)]?.stamp === stamp(f) }));
+    return {
+      styles: Object.fromEntries(STYLES.map((s) => [s, row(p.styles[s])])),
+      products: Object.fromEntries(CATS.map((c) => [c, row(p.products[c])])),
+      label: row(p.label)
+    };
+  }
+
+  return { root, sync, pick, summary };
+}
