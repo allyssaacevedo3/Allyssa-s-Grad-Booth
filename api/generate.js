@@ -18,13 +18,14 @@ const NAME_ON = {
   event: (n) => `The poster headline reads "${n}" in clean, simple typography`,
   app:   (n) => `The app screen header reads "${n}" in clean, simple typography`
 };
+// Photography only: light, camera and finish. The setting comes from the visitor's words.
 const STYLE = {
-  studio:    "Studio product photography, seamless backdrop, soft diffused light",
-  editorial: "Editorial product photography, dark moody background, dramatic hard light, deep shadows",
-  lifestyle: "Lifestyle photography, on a wooden table in a sunlit room, natural light",
-  flatlay:   "Flat lay photography shot from directly above, styled props arranged around it",
-  macro:     "Macro close-up photography, shallow depth of field, focus on texture and detail",
-  flash:     "35mm film photo with direct on-camera flash, visible film grain, candid"
+  studio:    "Clean studio-style lighting: soft diffused key light, gentle shadows, product sharp and centered",
+  editorial: "Editorial lighting: one hard light source, deep shadows, high contrast, moody",
+  lifestyle: "Natural available light, candid lifestyle framing, shallow depth of field",
+  flatlay:   "Shot from directly overhead as a flat lay, even light, props arranged around the product",
+  macro:     "Macro close-up, very shallow depth of field, surface texture in sharp focus",
+  flash:     "Direct on-camera flash, hard shadow behind the subject, 35mm film grain, candid"
 };
 const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|fag|porn|nude|naked|sex|kill|gun|blood|nazi)\w*/i;
 const clean = (v) => String(v ?? "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 40);
@@ -42,8 +43,11 @@ export function buildPrompt({ cat, style, name, feel, color, verb }) {
   const label = name
     ? `${NAME_ON[cat](name)}, spelled exactly as written. No other words, letters, or logos anywhere.`
     : "No text, no letters, no logos.";
-  return `${STYLE[style]}. ${CAT[cat]}, ${color} color palette, evoking the feeling of ${feel}, ` +
-    `made to help people ${verb}. ${label}`;
+  return `A product photograph of ${CAT[cat]}. ` +
+    `Setting and mood: ${feel}. Build the whole scene from that: the location, surfaces, props, textures, ` +
+    `wear and atmosphere should all clearly feel like ${feel}. ` +
+    `${color} is the dominant color of the product and the scene. The brand exists to help people ${verb}. ` +
+    `${label} Photography: ${STYLE[style]}.`;
 }
 
 export async function POST(req) {

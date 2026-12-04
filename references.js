@@ -12,7 +12,7 @@ export const STYLES = ["studio", "editorial", "lifestyle", "flatlay", "macro", "
 export const CATS = ["salt", "hair", "book", "film", "event", "app"];
 const MIME = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 const MAX_AGE = 3 * 24 * 3600 * 1000; // Runway asset links are signed; refresh them every few days
-const STYLE_COUNT = Number(process.env.REF_STYLE_COUNT) || 2; // style images sent per generation
+const STYLE_COUNT = Number(process.env.REF_STYLE_COUNT) || 1; // style images sent per generation
 
 export function createReferences({ dir }) {
   const root = join(dir, "references");
@@ -106,8 +106,8 @@ export function createReferences({ dir }) {
     const labelRef = labelFile ? [ref(labelFile, "label")].filter(Boolean) : [];
 
     const lines = [];
-    if (styleRefs.length) lines.push(`Use ${styleRefs.map((r) => "@" + r.tag).join(" and ")} only for lighting, background, surface, camera angle and color grade. Do not copy any object, bottle, packaging, brand name, logo or text from ${styleRefs.length > 1 ? "them" : "it"}.`);
-    if (productRef.length) lines.push("The product's shape, material and packaging follow @product.");
+    if (styleRefs.length) lines.push(`${styleRefs.map((r) => "@" + r.tag).join(" and ")} ${styleRefs.length > 1 ? "are" : "is"} only a lighting reference: match the quality and direction of light, contrast and color grade. Do not copy ${styleRefs.length > 1 ? "their" : "its"} setting, background, room, props, objects, brands or text; the setting comes from the description above.`);
+    if (productRef.length) lines.push("@product shows only the product's shape, material and packaging; ignore its background and setting.");
     if (labelRef.length) lines.push("Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers) entirely.");
     // Product first: models treat the first reference as the subject.
     return { referenceImages: [...productRef, ...labelRef, ...styleRefs], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
