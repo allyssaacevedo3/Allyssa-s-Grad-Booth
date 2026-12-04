@@ -55,11 +55,11 @@ function referencesPage(sum) {
 h2{font-size:13px;font-weight:500;margin:0;border-top:1px solid #1D560E;padding-top:10px}h2 span{opacity:.6;margin-left:8px}.path{opacity:.6;margin:2px 0 10px}
 section{margin:0 0 28px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}figure{margin:0}img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#eee}
 figcaption{font-size:11px;opacity:.75;margin-top:4px;word-break:break-all}.empty{opacity:.5;margin:0}a{color:inherit}.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px}</style>
-<div class="top"><div><h1>Reference library</h1><div>Drop images into the folders below. The booth sends ${Number(process.env.REF_STYLE_COUNT) || 2} random style images, 1 product image and your label with every generation.</div></div>
+<div class="top"><div><h1>Reference library</h1><div>Drop images into the folders below. The booth sends ${Number(process.env.REF_STYLE_COUNT) || 2} random style images, 1 product image and 1 label (from that style's label folder, or the shared one) with every generation.</div></div>
 <div><a href="/references?sync">Upload new images now</a> · <a href="/">Back to the game</a></div></div>
 <h1 style="margin-top:8px">Photography styles</h1><br>${STYLES.map((s) => group(LABELS[s], "styles/" + s, sum.styles[s])).join("")}
 <h1>Products</h1><br>${CATS.map((c) => group(LABELS[c], "products/" + c, sum.products[c])).join("")}
-${group("House label", "label", sum.label)}`;
+<h1>Labels</h1><br>${group("Shared label (used when a style has none)", "label", sum.label)}${STYLES.map((s) => group(LABELS[s] + " label", "label/" + s, sum.labels[s])).join("")}`;
 }
 
 const server = http.createServer(async (req, res) => {

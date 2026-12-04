@@ -3,7 +3,8 @@
 //
 //   references/styles/<style>/     studio, editorial, lifestyle, flatlay, macro, flash
 //   references/products/<cat>/     salt, hair, book, film, event, app
-//   references/label/              your house label template
+//   references/label/<style>/      label designs for that style (one is picked at random)
+//   references/label/              shared label, used when a style has none
 import { readdirSync, readFileSync, writeFileSync, statSync, mkdirSync, existsSync } from "node:fs";
 import { join, extname, relative } from "node:path";
 
@@ -16,7 +17,7 @@ const STYLE_COUNT = Number(process.env.REF_STYLE_COUNT) || 2; // style images se
 export function createReferences({ dir }) {
   const root = join(dir, "references");
   const cacheFile = join(root, ".uploaded.json");
-  for (const d of [...STYLES.map((s) => `styles/${s}`), ...CATS.map((c) => `products/${c}`), "label"]) {
+  for (const d of [...STYLES.map((s) => `styles/${s}`), ...CATS.map((c) => `products/${c}`), "label", ...STYLES.map((s) => `label/${s}`)]) {
     mkdirSync(join(root, d), { recursive: true });
   }
   const loadCache = () => { try { return JSON.parse(readFileSync(cacheFile, "utf8")); } catch { return {}; } };
@@ -30,7 +31,8 @@ export function createReferences({ dir }) {
   const pools = () => ({
     styles: Object.fromEntries(STYLES.map((s) => [s, list(`styles/${s}`)])),
     products: Object.fromEntries(CATS.map((c) => [c, list(`products/${c}`)])),
-    label: list("label")
+    label: list("label"),
+    labels: Object.fromEntries(STYLES.map((s) => [s, list(`label/${s}`)]))
   });
   const stamp = (file) => { const s = statSync(file); return `${s.size}-${Math.round(s.mtimeMs)}`; };
 
@@ -69,7 +71,7 @@ export function createReferences({ dir }) {
     syncing = (async () => {
       const cache = loadCache();
       const p = pools();
-      const all = [...Object.values(p.styles).flat(), ...Object.values(p.products).flat(), ...p.label];
+      const all = [...Object.values(p.styles).flat(), ...Object.values(p.products).flat(), ...p.label, ...Object.values(p.labels).flat()];
       let n = 0;
       for (const file of all) {
         const key = relative(root, file), s = stamp(file);
@@ -99,7 +101,8 @@ export function createReferences({ dir }) {
     };
     const styleRefs = sample(p.styles[style] || [], STYLE_COUNT).map((f, i) => ref(f, `style${i + 1}`)).filter(Boolean);
     const productRef = sample(p.products[cat] || [], 1).map((f) => ref(f, "product")).filter(Boolean);
-    const labelFile = p.label.find((f) => /template/i.test(f)) || p.label[0];
+    const styleLabels = p.labels[style] || [];
+    const labelFile = styleLabels.length ? sample(styleLabels, 1)[0] : (p.label.find((f) => /template/i.test(f)) || p.label[0]);
     const labelRef = labelFile ? [ref(labelFile, "label")].filter(Boolean) : [];
 
     const lines = [];
@@ -115,7 +118,8 @@ export function createReferences({ dir }) {
     return {
       styles: Object.fromEntries(STYLES.map((s) => [s, row(p.styles[s])])),
       products: Object.fromEntries(CATS.map((c) => [c, row(p.products[c])])),
-      label: row(p.label)
+      label: row(p.label),
+      labels: Object.fromEntries(STYLES.map((s) => [s, row(p.labels[s])]))
     };
   }
 
