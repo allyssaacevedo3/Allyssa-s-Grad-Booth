@@ -110,7 +110,7 @@ export function createReferences({ dir }) {
     if (productRef.length) lines.push("@product is only a loose guide to the product type, material and proportions; design a new, original product, and do not copy its exact shape, brand, logo, graphics, lettering, background or setting.");
     if (labelRef.length) lines.push(["film", "app", "event"].includes(cat)
       ? "Set the brand name in the typeface of @label only. Do not add a label, sticker or tag anywhere."
-      : "Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers, logos, maker marks) entirely.");
+      : "Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name. The label carries the brand name and nothing else: no second line, no numbers, no placeholder text such as 000x, no logos or maker marks.");
     if (lines.length) lines.push("Never reproduce any brand name, logo, maker mark or lettering from any reference image; the only words in the image are the brand name above.");
     // Product first: models treat the first reference as the subject.
     return { referenceImages: [...productRef, ...labelRef, ...styleRefs], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
