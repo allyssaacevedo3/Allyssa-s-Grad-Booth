@@ -1,20 +1,23 @@
 // Visual synonyms: expands the visitor's place/memory and verb into visual cues the visitor never sees.
 // 1) word-bank.csv (word,cues) — edit it any time; it is re-read on every brand.
-// 2) One short rewrite through a Runway workflow (Claude), building on the bank cues.
-// If the rewrite fails or takes too long, the bank cues alone are used.
+// 2) One short Runway workflow call (Claude) that maps similar words to the closest bank words
+//    (snug -> cozy, unwind -> relax). Matched words use the bank cues exactly as written.
+// If that call fails or takes too long, exact/stem matches alone are used.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const WORKFLOW = process.env.RUNWAY_SYNONYM_WORKFLOW || "497063de-4b05-424b-94da-cc44e491f970";
 const INPUT_NODE = process.env.RUNWAY_SYNONYM_NODE || "a1111111-1111-4111-8111-111111111111";
 const SYSTEM_NODE = "a2222222-2222-4222-8222-222222222222";
-const SYSTEM_PROMPT = "You turn a booth visitor's words into visual cues for a product photo prompt, using the photographer's word bank as your vocabulary. " +
-  "For the place or memory and for the verb, find the bank word closest in meaning: an exact match, or a similar word (for example snug -> cozy, drizzle -> rain, jam out -> rock out). " +
-  "Build your answer from those bank cues, keeping their wording as much as possible. Only if nothing in the bank is related, write new cues in the same spirit. " +
-  "Reply with ONE sentence of 20 to 35 words covering light, color and tone, texture, camera, composition, setting and props, or time and weather as fits. " +
-  "Mostly literal, with one subtle interpretive touch. No brand names, no text or lettering, no faces. Output only the sentence.";
+const SYSTEM_PROMPT = "You match a booth visitor's words to the photographer's word bank. " +
+  "For the place or memory, pick the ONE bank word closest in meaning; for the verb, pick the ONE bank word closest in meaning " +
+  "(exact, or similar: snug -> cozy, cabin -> cozy, drizzle -> rain, unwind -> relax, jam out -> rock out). " +
+  "Reply with only those bank words, comma separated, exactly as written in the bank (for example: cozy, relax). " +
+  "Only if nothing in the bank is related to either one, reply NEW: followed by one sentence of at most 25 words of visual cues " +
+  "(light, color, texture, setting), with no brand names, text or faces.";
 const TIMEOUT = (Number(process.env.SYNONYM_TIMEOUT_SECONDS) || 20) * 1000;
 const MAX_BANK_MATCHES = 3;
+const MAX_TOTAL_MATCHES = 4;
 
 function parseCsv(text) {
   const rows = [];
@@ -78,9 +81,9 @@ export function createSynonyms({ dir }) {
     return {};
   };
 
-  async function rewrite(client, feel, verb, bankCues) {
-    const list = bank().map((r) => `${r.word}: ${r.cues}`).join("\n");
-    const input = `Place or memory: ${feel}\nVerb: ${verb}\nAlready matched: ${bankCues || "none"}\n\nWord bank (word: cues):\n${list}`;
+  async function rewrite(client, feel, verb) {
+    const list = bank().map((r) => r.word).join(", ");
+    const input = `Place or memory: ${feel}\nVerb: ${verb}\n\nWord bank: ${list}`;
     const started = json(await client.callTool({
       name: "run_workflow",
       arguments: { workflow_id: WORKFLOW, node_outputs: { [INPUT_NODE]: { prompt: input }, [SYSTEM_NODE]: { prompt: SYSTEM_PROMPT } }, confirmRepeat: true }
@@ -102,20 +105,28 @@ export function createSynonyms({ dir }) {
     throw new Error("Rewrite timed out");
   }
 
-  // Returns a short cue sentence for the prompt (never shown to the visitor).
+  // Returns the cue text for the prompt (never shown to the visitor).
+  // Bank matches always use the cues exactly as written in word-bank.csv.
   async function expand(client, { feel, verb }) {
     const hits = matchBank(feel, verb);
-    const bankCues = hits.map((h) => h.cues).join("; ");
-    if (hits.length) console.log(`Word bank: ${hits.map((h) => h.word).join(", ")}`);
-    if (!client) return bankCues;
+    const done = (list, extra) => {
+      if (list.length) console.log(`Word bank: ${list.map((h) => h.word).join(", ")}`);
+      return [...list.map((h) => h.cues), ...(extra ? [extra] : [])].join("; ");
+    };
+    if (!client) return done(hits);
     const t0 = Date.now();
     try {
-      const cues = await rewrite(client, feel, verb, bankCues);
-      console.log(`Rewrite (${((Date.now() - t0) / 1000).toFixed(1)}s): ${cues}`);
-      return cues;
+      const reply = await rewrite(client, feel, verb);
+      console.log(`Rewrite (${((Date.now() - t0) / 1000).toFixed(1)}s): ${reply}`);
+      if (/^NEW:/i.test(reply)) return done(hits, hits.length ? "" : reply.replace(/^NEW:\s*/i, ""));
+      const byWord = new Map(bank().map((r) => [r.word, r]));
+      const picked = reply.split(/[,;\n]/).map((w) => w.trim().toLowerCase().replace(/[."']/g, "")).map((w) => byWord.get(w)).filter(Boolean);
+      const all = [...hits];
+      for (const r of picked) if (!all.some((h) => h.word === r.word)) all.push(r);
+      return done(all.slice(0, MAX_TOTAL_MATCHES));
     } catch (e) {
-      console.error("[synonyms]", e.message || e, "— using word bank cues only");
-      return bankCues;
+      console.error("[synonyms]", e.message || e, "— using exact word bank matches only");
+      return done(hits);
     }
   }
 

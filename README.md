@@ -34,7 +34,7 @@ The booth uploads new or changed images to Runway on its own, once each, and sen
 
 ## Visual synonyms (word bank)
 
-`word-bank.csv` in the booth folder has two columns: `word` and `cues`. When a visitor's place/memory or verb contains a word from the list (for example "basement" or "rock out"), its cues are added to the image prompt. Then one short rewrite through the "Booth visual synonyms" workflow in Runway turns them into a single sentence of visual cues (about 3 credits and 10 seconds). Visitors never see it. Edit the spreadsheet in Numbers or Excel and export as CSV with the same name. Changes apply to the next brand, no restart needed. If the rewrite fails or takes longer than 20 seconds, the word bank cues are used on their own.
+`word-bank.csv` in the booth folder has two columns: `word` and `cues`. When a visitor's place/memory or verb contains a word from the list (for example "basement" or "rock out"), its cues are added to the image prompt. Similar words (snug, cabin, unwind) are mapped to the closest bank word by one short call to the "Booth visual synonyms" workflow in Runway (about 3 credits and a few seconds), and that word's cues are used exactly as written. Only if nothing in the bank is related does it write new cues. Visitors never see it. Edit the spreadsheet in Numbers or Excel and export as CSV with the same name. Changes apply to the next brand, no restart needed. If that call fails or takes longer than 20 seconds, only exact matches are used.
 
 ## Hosting on Vercel (public, optional)
 
