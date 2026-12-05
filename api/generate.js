@@ -24,7 +24,7 @@ const STYLE = {
   editorial: "Editorial lighting: one hard light source, deep shadows, high contrast, moody. Signature angle: low three-quarter view looking slightly up, product off-center",
   lifestyle: "Natural available light, candid lifestyle framing, shallow depth of field. Signature angle: slightly above at about 30 degrees, as if glimpsed in passing",
   flatlay:   "Even light, props arranged around the product. Signature angle: directly overhead, flat lay",
-  macro:     "Macro close-up, very shallow depth of field, surface texture in sharp focus. Signature angle: tight crop at a slight diagonal, part of the product out of frame",
+  macro:     "Macro close-up, very shallow depth of field, surface texture in sharp focus. Signature angle: close and at a slight diagonal, but the whole product still fits in the frame",
   flash:     "Direct on-camera flash, hard shadow behind the subject, 35mm film grain, candid. Signature angle: slightly high with a casual tilt"
 };
 const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|fag|porn|nude|naked|sex|kill|gun|blood|nazi)\w*/i;
@@ -49,6 +49,7 @@ export function buildPrompt({ cat, style, name, feel, color, verb, cues }) {
     (cues ? `Visual cues for that world: ${cues}. ` : "") +
     `${color} is the product's color${["film", "app"].includes(cat) ? ` (the on-screen graphic is mainly ${color})` : ""} and one accent in the scene, not a tint over everything. ` +
     `The product is physically grounded, resting naturally on a real surface, never floating. ` +
+    `Framing: the entire product is in frame, top to bottom and side to side, with clear space between it and every edge; never crop off any part of the product (cap, lid, corners, spine or screen edges). ` +
     `The brand exists to help people ${verb}. ${label} Photography: ${STYLE[style]}. ` +
     `Shot like a real photograph by a brand photographer: considered off-center composition, real wear and imperfections, ` +
     `no stock-photo or 3D-render look.`;
