@@ -198,13 +198,7 @@ h2{font-family:var(--mono);font-weight:700;font-size:max(20px,calc(var(--u) * 27
         <div class="sentence" id="sentence"></div>
         <button class="link roll" id="shuffleAll">⚄ Roll random words</button>
       </div>
-      <div class="foot"><button class="link" data-back="p-cat">← Back</button><button class="link" id="to-style">Next →</button></div>
-    </section>
-
-    <section class="page" id="p-style" hidden>
-      <h2>Choose a photography style</h2>
-      <div class="body"><div class="boxes styles" id="styles"></div></div>
-      <div class="foot"><button class="link" data-back="p-words">← Back</button><button class="link" id="make">Build my brand →</button></div>
+      <div class="foot"><button class="link" data-back="p-cat">← Back</button><button class="link" id="make">Build my brand →</button></div>
     </section>
 
     <section class="page" id="p-load" hidden aria-live="polite">
@@ -316,12 +310,12 @@ let brands=[
 try{const s=JSON.parse(localStorage.getItem("ibs-wall-v5")||"null");if(Array.isArray(s)&&s.length)brands=s;}catch(e){}
 function save(){try{localStorage.setItem("ibs-wall-v5",JSON.stringify(brands))}catch(e){}}
 
-const HUD_PAGES=["p-cat","p-words","p-style","p-load","p-reveal"];
+const HUD_PAGES=["p-cat","p-words","p-load","p-reveal"];
 function go(id){
   document.querySelectorAll(".page").forEach(p=>{p.hidden=p.id!==id;p.classList.remove("enter")});
   const p=$(id);void p.offsetWidth;p.classList.add("enter");
   $("hud").hidden=!HUD_PAGES.includes(id);
-  document.body.classList.toggle("fit",id==="p-cat"||id==="p-style");
+  document.body.classList.toggle("fit",id==="p-cat");
   $("hud-no").textContent=pad(made?made.n:brands.length+1);
   const wall=id==="p-wall";
   $("tab-make").setAttribute("aria-current",!wall);$("tab-wall").setAttribute("aria-current",wall);
@@ -329,7 +323,6 @@ function go(id){
 }
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>go(b.dataset.back));
 $("to-words").onclick=()=>{renderSentence(true);go("p-words")};
-$("to-style").onclick=()=>{KEYS.forEach(k=>{if(!$("f-"+k).value.trim())setv(k,pick(BANK[k]))});renderStyles();go("p-style")};
 $("tab-make").onclick=()=>go("p-cat");
 $("backPlay").onclick=()=>go("p-cat");
 $("tab-wall").onclick=()=>{renderWall();go("p-wall")};
@@ -420,6 +413,7 @@ function resultTable(b){
 }
 $("make").onclick=()=>{
   const g=k=>$("f-"+k).value.trim()||pick(BANK[k]);
+  style=pick(Object.keys(STYLES)); // the booth picks the photo style
   made={cat,style,name:g("name"),feel:g("feel"),color:g("color"),verb:g("verb"),n:brands.length+1};
   runLoad(made);
 };
