@@ -47,7 +47,8 @@ export function buildPrompt({ cat, style, name, feel, color, verb, cues }) {
     `The world of the brand: ${feel}. Suggest that world through the setting and two or three specific, unexpected, ` +
     `lived-in details, not a pile of obvious props; leave negative space and keep the product the clear hero. ` +
     (cues ? `Visual cues for that world: ${cues}. ` : "") +
-    `${color} is the product's color and one accent in the scene, not a tint over everything. ` +
+    `${color} is the product's color${["film", "app"].includes(cat) ? ` (the on-screen graphic is mainly ${color})` : ""} and one accent in the scene, not a tint over everything. ` +
+    `The product is physically grounded, resting naturally on a real surface, never floating. ` +
     `The brand exists to help people ${verb}. ${label} Photography: ${STYLE[style]}. ` +
     `Shot like a real photograph by a brand photographer: considered off-center composition, real wear and imperfections, ` +
     `no stock-photo or 3D-render look.`;
