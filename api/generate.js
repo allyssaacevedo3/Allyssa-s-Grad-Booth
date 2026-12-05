@@ -25,7 +25,7 @@ const NAME_ON = {
   book:  (n) => `The book cover shows the title "${n}" in clean, simple typography`,
   film:  (n) => `The screen shows the wordmark "${n}" in clean, simple typography`,
   event: (n) => `The poster headline reads "${n}" in clean, simple typography`,
-  app:   (n) => `The app screen header reads "${n}" in clean, simple typography`
+  app:   (n) => `The app screen header reads "${n}" in clean, simple typography; the rest of the interface uses icons and shapes only, with no labels or words`
 };
 // Photography only: light, camera and finish. The setting comes from the visitor's words.
 const STYLE = {
