@@ -7,7 +7,16 @@ const CAT = {
   book:  "a hardcover book from a speciality publisher",
   film:  "a sleek TV screen showing an abstract 3D motion graphic, for an indie motion graphics streaming service",
   event: "a printed event poster hanging on a wall",
-  app:   "a smartphone showing a calm health and wellness app screen"
+  app:   "a smartphone showing a health and wellness app screen"
+};
+// The part of the product's own design that carries the brand's world, per category.
+const DESIGN = {
+  salt:  "the jar's shape, lid, glass tint, texture and label artwork",
+  hair:  "the bottle's shape, cap, finish, texture and label artwork",
+  book:  "the cover art, illustration, pattern, material and binding",
+  film:  "the forms, textures and motion of the on-screen graphic",
+  event: "the poster's illustration, graphics, texture and layout",
+  app:   "the app's illustrations, icons, background graphics, shapes and layout"
 };
 // Where the brand name appears in the image, per category.
 const NAME_ON = {
@@ -47,6 +56,8 @@ export function buildPrompt({ cat, style, name, feel, color, verb, cues }) {
     `The world of the brand: ${feel}. Suggest that world through the setting and two or three specific, unexpected, ` +
     `lived-in details, not a pile of obvious props; leave negative space and keep the product the clear hero. ` +
     (cues ? `Visual cues for that world: ${cues}. ` : "") +
+    `The product's own design carries that world too, not just the scene: ${DESIGN[cat]} subtly borrow one or two motifs, ` +
+    `textures, shapes or patterns from it, so the product could only belong to this brand, while staying refined and believable. ` +
     `${color} is the product's color${["film", "app"].includes(cat) ? ` (the on-screen graphic is mainly ${color})` : ""} and one accent in the scene, not a tint over everything. ` +
     `The product is physically grounded, resting naturally on a real surface, never floating. ` +
     `Framing: the entire product is in frame, top to bottom and side to side, with clear space between it and every edge; never crop off any part of the product (cap, lid, corners, spine or screen edges). ` +
