@@ -35,6 +35,8 @@ if (!useApi) {
 }
 const { createReferences, STYLES, CATS } = await import("./references.js");
 const refs = createReferences({ dir: here });
+const { createSynonyms } = await import("./synonyms.js");
+const syn = createSynonyms({ dir: here });
 
 // MCP jobs run in the background; the page polls /api/status like it does with the API.
 const jobs = new Map();
@@ -90,16 +92,19 @@ const server = http.createServer(async (req, res) => {
       const id = randomUUID(), job = { status: "RUNNING", url: null, failure: null };
       jobs.set(id, job);
       (async () => {
-        let extra = {};
-        try { extra = await refs.pick(await mcp.connect(), brand); }
-        catch (e) { console.error("[references]", e.message || e); }
-        let prompt = buildPrompt(brand);
+        const client = await mcp.connect();
+        // References and the word rewrite run at the same time to keep the wait short.
+        const [extra, cues] = await Promise.all([
+          refs.pick(client, brand).catch((e) => { console.error("[references]", e.message || e); return {}; }),
+          syn.expand(client, brand)
+        ]);
+        let prompt = buildPrompt({ ...brand, cues });
         if (extra.hasLabel) prompt = prompt.replace("in clean, simple typography", "in the typeface of @label");
         try { return await mcp.generate(prompt, extra); }
         catch (e) {
           if (!extra.referenceImages?.length) throw e;
           console.error("[Runway MCP] failed with references, retrying without them:", e.message || e);
-          return mcp.generate(buildPrompt(brand));
+          return mcp.generate(buildPrompt({ ...brand, cues }));
         }
       })()
         .then((u) => { job.status = "SUCCEEDED"; job.url = u; console.log("Image ready."); })

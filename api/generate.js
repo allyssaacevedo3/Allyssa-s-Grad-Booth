@@ -20,12 +20,12 @@ const NAME_ON = {
 };
 // Photography only: light, camera and finish. The setting comes from the visitor's words.
 const STYLE = {
-  studio:    "Clean studio-style lighting: soft diffused key light, gentle shadows, product sharp and centered",
-  editorial: "Editorial lighting: one hard light source, deep shadows, high contrast, moody",
-  lifestyle: "Natural available light, candid lifestyle framing, shallow depth of field",
-  flatlay:   "Shot from directly overhead as a flat lay, even light, props arranged around the product",
-  macro:     "Macro close-up, very shallow depth of field, surface texture in sharp focus",
-  flash:     "Direct on-camera flash, hard shadow behind the subject, 35mm film grain, candid"
+  studio:    "Clean studio-style lighting: soft diffused key light, gentle shadows, product sharp. Signature angle: straight on at product height, centered",
+  editorial: "Editorial lighting: one hard light source, deep shadows, high contrast, moody. Signature angle: low three-quarter view looking slightly up, product off-center",
+  lifestyle: "Natural available light, candid lifestyle framing, shallow depth of field. Signature angle: slightly above at about 30 degrees, as if glimpsed in passing",
+  flatlay:   "Even light, props arranged around the product. Signature angle: directly overhead, flat lay",
+  macro:     "Macro close-up, very shallow depth of field, surface texture in sharp focus. Signature angle: tight crop at a slight diagonal, part of the product out of frame",
+  flash:     "Direct on-camera flash, hard shadow behind the subject, 35mm film grain, candid. Signature angle: slightly high with a casual tilt"
 };
 const BLOCK = /\b(fuck|shit|bitch|cunt|nigg|fag|porn|nude|naked|sex|kill|gun|blood|nazi)\w*/i;
 const clean = (v) => String(v ?? "").replace(/[^\p{L}\p{N} '\-]/gu, "").trim().slice(0, 40);
@@ -39,13 +39,14 @@ export function readBrand(b) {
   const blocked = [name, feel, color, verb].some((w) => BLOCK.test(w));
   return { cat, style, name, feel, color, verb, blocked };
 }
-export function buildPrompt({ cat, style, name, feel, color, verb }) {
+export function buildPrompt({ cat, style, name, feel, color, verb, cues }) {
   const label = name
     ? `${NAME_ON[cat](name)}, spelled exactly as written. The brand name appears only once in the image. No other words, letters, or logos anywhere.`
     : "No text, no letters, no logos.";
   return `A product photograph of ${CAT[cat]}, art directed for a small independent brand's campaign. ` +
     `The world of the brand: ${feel}. Suggest that world through the setting and two or three specific, unexpected, ` +
     `lived-in details, not a pile of obvious props; leave negative space and keep the product the clear hero. ` +
+    (cues ? `Visual cues for that world: ${cues}. ` : "") +
     `${color} is the product's color and one accent in the scene, not a tint over everything. ` +
     `The brand exists to help people ${verb}. ${label} Photography: ${STYLE[style]}. ` +
     `Shot like a real photograph by a brand photographer: considered off-center composition, real wear and imperfections, ` +
