@@ -111,6 +111,7 @@ export function createReferences({ dir }) {
     if (labelRef.length) lines.push(["film", "app", "event"].includes(cat)
       ? "Set the brand name in the typeface of @label only. Do not add a label, sticker or tag anywhere."
       : "Design the label like @label: copy its layout, typeface, border and proportions. Replace its large name with the brand name, and leave out its smaller lines (taglines, numbers, logos, maker marks) entirely.");
+    if (lines.length) lines.push("Never reproduce any brand name, logo, maker mark or lettering from any reference image; the only words in the image are the brand name above.");
     // Product first: models treat the first reference as the subject.
     return { referenceImages: [...productRef, ...labelRef, ...styleRefs], promptLines: lines.join(" "), hasLabel: labelRef.length > 0 };
   }
