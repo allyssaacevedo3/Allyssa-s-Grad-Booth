@@ -7,6 +7,12 @@ import { join } from "node:path";
 
 const WORKFLOW = process.env.RUNWAY_SYNONYM_WORKFLOW || "497063de-4b05-424b-94da-cc44e491f970";
 const INPUT_NODE = process.env.RUNWAY_SYNONYM_NODE || "a1111111-1111-4111-8111-111111111111";
+const SYSTEM_NODE = "a2222222-2222-4222-8222-222222222222";
+const SYSTEM_PROMPT = "You turn a booth visitor's words into visual cues for a product photo prompt, using the photographer's word bank as your vocabulary. " +
+  "For the place or memory and for the verb, find the bank word closest in meaning: an exact match, or a similar word (for example snug -> cozy, drizzle -> rain, jam out -> rock out). " +
+  "Build your answer from those bank cues, keeping their wording as much as possible. Only if nothing in the bank is related, write new cues in the same spirit. " +
+  "Reply with ONE sentence of 20 to 35 words covering light, color and tone, texture, camera, composition, setting and props, or time and weather as fits. " +
+  "Mostly literal, with one subtle interpretive touch. No brand names, no text or lettering, no faces. Output only the sentence.";
 const TIMEOUT = (Number(process.env.SYNONYM_TIMEOUT_SECONDS) || 20) * 1000;
 const MAX_BANK_MATCHES = 3;
 
@@ -43,14 +49,25 @@ export function createSynonyms({ dir }) {
       .filter((r) => r.word && r.cues);
   }
 
-  // Longest phrases first, so "rock out" wins over "rock".
+  // Rough word stem, so "rainy", "raining" and "rains" all match "rain".
+  const stem1 = (w) => w.toLowerCase()
+    .replace(/(iness|ily)$/, "y").replace(/ies$/, "y")
+    .replace(/(ing|edly|ed|ness|ly|er|est|es|s|y)$/, "")
+    .replace(/(.)\1$/, "$1").replace(/e$/, "");
+  const stem = (w) => stem1(stem1(w));
+  const words = (t) => (t.toLowerCase().match(/[\p{L}\p{N}']+/gu) || []).map((w) => w.replace(/'s$/, ""));
+
+  // Exact phrases first (longest wins, so "rock out" beats "rock"), then single words by stem.
   function matchBank(...texts) {
     const hay = texts.join(" ").toLowerCase();
+    const stems = new Set(words(hay).filter((w) => w.length > 2).map(stem));
     const hits = [];
     for (const r of bank().sort((a, b) => b.word.length - a.word.length)) {
       if (hits.length >= MAX_BANK_MATCHES) break;
+      if (hits.some((h) => h.word.includes(r.word))) continue;
       const re = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(r.word)}(s|es)?($|[^\\p{L}\\p{N}])`, "u");
-      if (re.test(hay) && !hits.some((h) => h.word.includes(r.word))) hits.push(r);
+      const single = !/\s/.test(r.word) && r.word.length > 2;
+      if (re.test(hay) || (single && stems.has(stem(r.word)))) hits.push(r);
     }
     return hits;
   }
@@ -62,10 +79,11 @@ export function createSynonyms({ dir }) {
   };
 
   async function rewrite(client, feel, verb, bankCues) {
-    const input = `Place or memory: ${feel}. Verb: ${verb}. Bank cues: ${bankCues || "none"}.`;
+    const list = bank().map((r) => `${r.word}: ${r.cues}`).join("\n");
+    const input = `Place or memory: ${feel}\nVerb: ${verb}\nAlready matched: ${bankCues || "none"}\n\nWord bank (word: cues):\n${list}`;
     const started = json(await client.callTool({
       name: "run_workflow",
-      arguments: { workflow_id: WORKFLOW, node_outputs: { [INPUT_NODE]: { prompt: input } }, confirmRepeat: true }
+      arguments: { workflow_id: WORKFLOW, node_outputs: { [INPUT_NODE]: { prompt: input }, [SYSTEM_NODE]: { prompt: SYSTEM_PROMPT } }, confirmRepeat: true }
     }));
     const taskId = started.taskId || started.id;
     if (!taskId) throw new Error("No task id from the rewrite workflow");
